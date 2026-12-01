@@ -1,0 +1,15 @@
+第06课 新增特工档案｜45分钟
+前置：第05课。JDK17+，无需第三方依赖。
+本课目标：将新Agent加入原集合，保留原人并选中新人
+窗口布局、统一按钮异常处理和后台任务外壳为教师提供，不要求学生从零重写。
+
+在本目录执行：
+javac -encoding UTF-8 -d out Game_Demo_1/*.java
+java -cp out Game_Demo_1.CampWindow
+练习入口：Game_Demo_1.Practice06 或 Supported06
+深化入口：Game_Demo_1.Challenge06，点击“运行深化”。
+Practice/Supported未完成时会提示TODO；答案在HTML第10页，默认隐藏。
+深化答案在第15页，默认隐藏。Bug为故意错误案例，不代表正确实现。
+正常：原2人，新增灰狼120：共3人并选中灰狼
+边界：新增HP0或300：合法，原两人仍在
+失败：姓名空白或HP301：不增加记录

@@ -1,0 +1,24 @@
+第18课 调用HTTP任务接口｜45分钟
+前置：第17课。JDK17+，无需第三方依赖。
+本课目标：向本机接口发GET，在窗口查看状态码与原始正文
+窗口布局、统一按钮异常处理和后台任务外壳为教师提供，不要求学生从零重写。
+
+在本目录执行：
+javac -encoding UTF-8 -d out Game_Demo_1/*.java
+java -cp out Game_Demo_1.CampWindow
+练习入口：Game_Demo_1.Practice18 或 Supported18
+深化入口：Game_Demo_1.Challenge18，点击“运行深化”。
+Practice/Supported未完成时会提示TODO；答案在HTML第10页，默认隐藏。
+深化答案在第15页，默认隐藏。Bug为故意错误案例，不代表正确实现。
+正常：/task：状态200，正文障碍训练|20
+边界：?bad=1：状态200也可能正文错误
+失败：?error=1：显示503及错误正文
+
+接口由教师启动：java -cp out Game_Demo_1.DemoTaskServer
+地址：http://127.0.0.1:18080/task
+试验参数：?bad=1、?error=1、?slow=1、?timeout=1。
+所有接口均为真实本机HTTP，不需要外网。同步课18–20使用慢请求会暂时阻塞，21课再移到后台。
+
+本课游戏联动
+从地图请求任务接口
+从地图点「获取任务」，地图显示 HTTP 状态和响应预览长度；本课仍使用原本地任务。

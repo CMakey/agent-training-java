@@ -1,0 +1,27 @@
+第25课 整理、验证与展示作品｜45分钟
+前置：第24课。JDK17+，无需第三方依赖。
+本课目标：按完整操作链核验，生成可独立运行的JAR并演示
+窗口布局、统一按钮异常处理和后台任务外壳为教师提供，不要求学生从零重写。
+
+在本目录执行：
+javac -encoding UTF-8 -d out Game_Demo_1/*.java
+java -cp out Game_Demo_1.CampWindow
+练习入口：Game_Demo_1.Practice25 或 Supported25
+深化入口：Game_Demo_1.Challenge25，点击“运行深化”。
+Practice/Supported未完成时会提示TODO；答案在HTML第10页，默认隐藏。
+深化答案在第15页，默认隐藏。Bug为故意错误案例，不代表正确实现。
+正常：新增→保存→删除→读取→获取任务→训练：全部连通
+边界：在新的启动目录运行JAR，确认文件的实际位置
+失败：停止接口服务：窗口提示失败，已有档案不丢失
+
+接口由教师启动：java -cp out Game_Demo_1.DemoTaskServer
+地址：http://127.0.0.1:18080/task
+试验参数：?bad=1、?error=1、?slow=1、?timeout=1。
+所有接口均为真实本机HTTP，不需要外网。同步课18–20使用慢请求会暂时阻塞，21课再移到后台。
+
+作品交付：先运行打包.command（Windows用打包.bat），再运行启动脚本或java -jar 特工训练营.jar。请保留Game_Demo_1源码目录。
+接口服务另开终端运行：java -cp out Game_Demo_1.DemoTaskServer。
+
+本课游戏联动
+完整走查游戏与档案流程
+从地图执行交付检查。演示新增和选择人物、保存与恢复、获取任务、地图训练、取消和导出报告。

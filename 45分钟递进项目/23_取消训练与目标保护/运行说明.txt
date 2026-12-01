@@ -1,0 +1,24 @@
+第23课 取消训练与目标保护｜45分钟
+前置：第22课。JDK17+，无需第三方依赖。
+本课目标：取消不提交血量，切换查看不误写别人
+窗口布局、统一按钮异常处理和后台任务外壳为教师提供，不要求学生从零重写。
+
+在本目录执行：
+javac -encoding UTF-8 -d out Game_Demo_1/*.java
+java -cp out Game_Demo_1.CampWindow
+练习入口：Game_Demo_1.Practice23 或 Supported23
+深化入口：Game_Demo_1.Challenge23，点击“运行深化”。
+Practice/Supported未完成时会提示TODO；答案在HTML第10页，默认隐藏。
+深化答案在第15页，默认隐藏。Bug为故意错误案例，不代表正确实现。
+正常：启动捷风后切看夜莺：捷风180、夜莺150
+边界：取消后可再次启动并完成训练
+失败：训练中取消：目标保持训练前血量
+
+接口由教师启动：java -cp out Game_Demo_1.DemoTaskServer
+地址：http://127.0.0.1:18080/task
+试验参数：?bad=1、?error=1、?slow=1、?timeout=1。
+所有接口均为真实本机HTTP，不需要外网。同步课18–20使用慢请求会暂时阻塞，21课再移到后台。
+
+本课游戏联动
+从地图取消训练
+训练中从地图点「取消训练」，观察地图显示取消结果，目标人物 HP 保持训练前的值。
