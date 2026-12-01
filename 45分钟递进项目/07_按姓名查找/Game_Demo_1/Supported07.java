@@ -9,7 +9,6 @@ import java.util.concurrent.CancellationException;
 
 public class Supported07 {
     private static JFrame window;
-    private static GameView game;
     private static ArrayList<Agent> agents = new ArrayList<>();
     private static JComboBox<String> choice;
     private static JLabel nameLabel, hpLabel, messageLabel;
@@ -60,14 +59,14 @@ public class Supported07 {
         });
         queryField = new JTextField(6); controls.add(queryField);
         addButton("查找", () -> findAgent());
+        addButton("模糊查找", () -> findSimilarAgent());
         // 标签页和布局为教师提供的显示外壳，学生不必从零编写。
         JTabbedPane tabs = new JTabbedPane();
         listArea = new JTextArea(); // 后续课程再接到窗口
         logArea = new JTextArea(); // 后续课程再接到窗口
         previewArea = new JTextArea(); // 后续课程再接到窗口
         reportArea = new JTextArea(); // 后续课程再接到窗口
-        game = new GameView(false);
-        window.add(game, BorderLayout.CENTER);
+        window.add(new JLabel("档案检索：完整姓名或姓名关键字", SwingConstants.CENTER), BorderLayout.CENTER);
         messageLabel = new JLabel("准备就绪");
         window.add(messageLabel, BorderLayout.SOUTH);
         choice.addActionListener(e -> refreshInfo());
@@ -119,8 +118,11 @@ public class Supported07 {
         // 自检：输入不存在的姓名：提示未找到，原档案不变
         throw new UnsupportedOperationException("请先完成本课TODO");
     }
+    private static void findSimilarAgent() {
+        // TODO：检查空关键字，用 contains 定位第一条命中；无匹配时保留选择。
+        throw new UnsupportedOperationException("请先完成模糊查找 TODO");
+    }
     private static void refreshInfo() {
-        game.showAgent(choice.getSelectedIndex() < 0 ? null : selected());
         if (choice.getSelectedIndex() < 0) {
             nameLabel.setText("角色名称：无档案");
             hpLabel.setText("当前血量：--");

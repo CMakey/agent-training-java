@@ -60,6 +60,7 @@ public class Supported09 {
         });
         queryField = new JTextField(6); controls.add(queryField);
         addButton("查找", () -> findAgent());
+        addButton("模糊查找", () -> findSimilarAgent());
         addButton("删除所选", () -> deleteAgent());
         addButton("刷新列表", () -> refreshList());
         // 标签页和布局为教师提供的显示外壳，学生不必从零编写。
@@ -140,6 +141,21 @@ public class Supported09 {
         // 思考：为什么重复刷新应从空的本次文本开始？
         // 自检：连续点击刷新：不能累积重复行
         throw new UnsupportedOperationException("请先完成本课TODO");
+    }
+    private static void findSimilarAgent() {
+        String keyword = queryField.getText().trim();
+        if (keyword.isEmpty()) {
+            messageLabel.setText("请输入姓名关键字");
+            return;
+        }
+        for (int i = 0; i < agents.size(); i++) {
+            if (agents.get(i).getName().contains(keyword)) {
+                choice.setSelectedIndex(i);
+                messageLabel.setText("模糊查找：已找到第" + (i + 1) + "人");
+                return;
+            }
+        }
+        messageLabel.setText("没有找到，原档案保留");
     }
     private static void refreshInfo() {
         game.showAgent(choice.getSelectedIndex() < 0 ? null : selected());

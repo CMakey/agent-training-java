@@ -63,6 +63,7 @@ public class Challenge11 {
         });
         queryField = new JTextField(6); controls.add(queryField);
         addButton("查找", () -> findAgent());
+        addButton("模糊查找", () -> findSimilarAgent());
         addButton("删除所选", () -> deleteAgent());
         addButton("刷新列表", () -> refreshList());
         // 标签页和布局为教师提供的显示外壳，学生不必从零编写。
@@ -147,6 +148,21 @@ public class Challenge11 {
             text = text + a.getName() + "\t" + a.getHp() + "\n";
         }
         listArea.setText(text);
+    }
+    private static void findSimilarAgent() {
+        String keyword = queryField.getText().trim();
+        if (keyword.isEmpty()) {
+            messageLabel.setText("请输入姓名关键字");
+            return;
+        }
+        for (int i = 0; i < agents.size(); i++) {
+            if (agents.get(i).getName().contains(keyword)) {
+                choice.setSelectedIndex(i);
+                messageLabel.setText("模糊查找：已找到第" + (i + 1) + "人");
+                return;
+            }
+        }
+        messageLabel.setText("没有找到，原档案保留");
     }
     private static void refreshInfo() {
         game.showAgent(choice.getSelectedIndex() < 0 ? null : selected());

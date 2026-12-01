@@ -140,7 +140,7 @@ function gameLessonCard(l,p){
     if(!l.game || l.gamePages || ![5,15].includes(p)) return '';
     const g=l.game, title=p===5?'本课游戏调用':'游戏联动验收';
     const codeBlock=p===5?`<pre class="output"><code>${esc(g.code)}</code></pre>`:'';
-    const screenshot=({7:'game-07-portrait.png',9:'game-09-map.png',22:'game-22-progress.png'})[l.id];
+    const screenshot=({8:'lesson-refresh/l08-normal.png',9:'game-09-map.png',22:'game-22-progress.png'})[l.id];
     const preview=p===5&&screenshot?`<details><summary>查看 Swing 游戏组件</summary><img style="max-width:100%;height:auto" src="${guiAsset(screenshot)}" alt="${esc(g.title)}的 Swing 组件"></details>`:'';
     return `<section class="focus game-lesson"><h3>${title} · ${esc(g.title)}</h3>${codeBlock}<p>${esc(g.check)}</p>${preview}<p><a download href="${fileHref(l.project.zip)}">下载本课含游戏框架的 Java 项目</a></p></section>`;
 }

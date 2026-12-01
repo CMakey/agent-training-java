@@ -59,6 +59,7 @@ public class Bug07 {
         });
         queryField = new JTextField(6); controls.add(queryField);
         addButton("查找", () -> findAgent());
+        addButton("模糊查找", () -> findSimilarAgent());
         // 标签页和布局为教师提供的显示外壳，学生不必从零编写。
         JTabbedPane tabs = new JTabbedPane();
         listArea = new JTextArea(); // 后续课程再接到窗口
@@ -114,6 +115,21 @@ public class Bug07 {
     private static void findAgent() {
         // 故障：只给出成功反馈，没有执行本课业务。
 messageLabel.setText("操作完成");
+    }
+    private static void findSimilarAgent() {
+        String keyword = queryField.getText().trim();
+        if (keyword.isEmpty()) {
+            messageLabel.setText("请输入姓名关键字");
+            return;
+        }
+        for (int i = 0; i < agents.size(); i++) {
+            if (agents.get(i).getName().contains(keyword)) {
+                choice.setSelectedIndex(i);
+                messageLabel.setText("模糊查找：已找到第" + (i + 1) + "人");
+                return;
+            }
+        }
+        messageLabel.setText("没有找到，原档案保留");
     }
     private static void refreshInfo() {
         if (choice.getSelectedIndex() < 0) {
