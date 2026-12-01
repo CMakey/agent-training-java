@@ -8,7 +8,7 @@ const code=s=>{const tokens=/(\/\/[^\n]*|"(?:\\.|[^"\\])*"|\b(?:public|private|s
 function nav(query=''){const q=query.toLowerCase();$('#lessons').innerHTML=prepNav(q)+COURSE.filter(l=>[l.title,l.code,l.layers.contract,l.layers.challenge,...l.goals,...l.concepts.flat(),l.gui.stage>=10?"多线程 EDT SwingWorker":"",l.gui.stage>=7?"IO 文件读写":""].join(' ').toLowerCase().includes(q)).map(l=>`<button data-lesson="${l.id-1}" class="${l.id-1===current?'active':''}"><span class="num">${String(l.id).padStart(2,'0')}</span><span>${l.title}<small>${l.id>=6?'45分钟 · 18页':'已完成课程 · 18页'}</small></span></button>`).join('');}
 function home(){document.body.classList.remove('prep-mode','lesson01-present');current=-1;reading=false;document.body.classList.remove('reading');nav($('#search').value);$('#breadcrumb').textContent='课程总览';$('#main').innerHTML=`<section class="hero"><div><p class="eyebrow">MISSION: OBJECT-ORIENTED JAVA</p><h1>特工训练营<br>从终端一步步走向图形应用</h1><p>从已经写过的Agent档案和基础方法出发：先显示捷风的姓名、血量，再点击受伤按钮，调用原方法并刷新标签。熟练以后，再逐步扩展后续功能。</p><button data-lesson="5">继续第06课：新增特工档案 →</button><p><a style="color:#bcece2" href="#lesson=1&page=1">回顾第01课：从Agent到窗口</a></p></div></section><div class="focus"><b>预备课可按需回顾：</b>从创建窗口、简单方法调用，到按钮、输入与反馈。适用于职高高三；每课45分钟、18页，不要求先学控制器和多线程。</div><div class="prep-grid"><a href="#prep=1"><b>预备01 · 认识与创建窗口</b><p>创建、标题、大小、居中、显示、添加欢迎标签。</p></a><a href="#prep=2"><b>预备02 · 按钮与窗口操作</b><p>点击、读取当前输入、设置反馈、判断空白与清空恢复。</p></a></div><div class="section-heading"><h2>已完成01–05课；从06课开始20次45分钟课</h2><span class="sub">预备36页＋主课450页 · GUI / IO / HTTP / 多线程</span></div><div class="course-grid">${COURSE.map(l=>`<a class="course-link" href="#lesson=${l.id}&page=1"><b>MISSION ${String(l.id).padStart(2,'0')}</b><h3>${l.title}</h3><p>${esc(l.goals[0])}</p></a>`).join('')}</div><p><a download="01课_从已有Agent到窗口_授课说明.md" href="${fileHref('01课_从已有Agent到窗口_授课说明.md')}">下载01课授课说明</a> · <a download="第01课_GUI项目.zip" href="${fileHref('GUI项目/第01课_GUI项目.zip')}">下载新版01课Java项目</a></p><p><a download="06-25课_45分钟授课路线.txt" href="${fileHref('06-25课_45分钟授课路线.txt')}">下载06–25课45分钟授课路线</a> · <a download="特工训练营_25课最终作品.zip" href="${fileHref('应用程序/特工训练营_25课最终作品.zip')}">下载25课最终参考作品（JAR与源码）</a></p><div class="focus">每课任选Practice自主起点或Supported提示起点，提交同一个核心功能，通过同一组验收。使用提示不扣分，按任务完成情况流动。核心核验后，挑战围绕原项目增加约束、比较设计并证明回归。</div><details><summary>课程来源与 Java 语法参考</summary><p>基于原12份PPT的对象、构造、封装、集合与异常基础，重构为GUI工程主线。原12课已扩展为25课，每课18页；原稿共183页，仅作来源备查，当前源码以本版Java GUI项目为准。</p><p>语法参考：<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.desktop/javax/swing/SwingWorker.html" target="_blank" rel="noreferrer">SwingWorker</a>、<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.net.http/java/net/http/HttpClient.html" target="_blank" rel="noreferrer">HttpClient</a>、<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.desktop/javax/swing/JTable.html" target="_blank" rel="noreferrer">JTable</a>、<a href="https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html" target="_blank" rel="noreferrer">类、方法与构造方法</a>、<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Random.html" target="_blank" rel="noreferrer">Random</a>、<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/ArrayList.html" target="_blank" rel="noreferrer">ArrayList</a>、<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noreferrer">Files</a>（Oracle Java 17 API）。课程游戏规则是教学约定。</p><a href="课程原稿提取.json">查看183页原稿文本</a></details>`;$('#progressLabel').textContent='2课时预备＋25次主课';$('#progressBar').style.width='0';$('#prev').disabled=true;$('#next').disabled=false;$('#readMode').textContent='阅读模式';applyCourseFont();}
 function go(i,p=0){location.hash=`lesson=${i+1}&page=${p+1}`;}
-function route(){const prep=location.hash.match(/^#prep=([12])$/);if(prep)return prepView(Number(prep[1]));const m=location.hash.match(/lesson=(\d+)(?:&page=(\d+))?/);if(!m)return home();const i=Number(m[1])-1,p=Number(m[2]||1)-1;if(i<0||i>=COURSE.length||p<0||p>=stages.length)return home();current=i;page=p;render();}
+function route(){document.querySelector('#call-flow-dialog')?.close();const prep=location.hash.match(/^#prep=([12])$/);if(prep)return prepView(Number(prep[1]));const m=location.hash.match(/lesson=(\d+)(?:&page=(\d+))?/);if(!m)return home();const i=Number(m[1])-1,p=Number(m[2]||1)-1;if(i<0||i>=COURSE.length||p<0||p>=stages.length)return home();current=i;page=p;render();}
 function render(){document.body.classList.remove('prep-mode');const l=COURSE[current];document.body.classList.toggle('lesson01-present',!!l.beginner&&!reading);const labels=l.beginner?l.beginner.pages.map(p=>p.label):stages;nav($('#search').value);$('#breadcrumb').textContent=`第 ${String(l.id).padStart(2,'0')} 次课 / ${l.title}`;document.body.classList.toggle('reading',reading);$('#readMode').textContent=reading?'逐页模式':'阅读模式';$('#main').innerHTML=`<div class="chapter-top"><span class="chapter-number">${String(l.id).padStart(2,'0')}</span><div><p class="eyebrow">WEEK ${l.week} / JAVA TRAINING CAMP</p><h2 style="margin:0">${l.title}</h2></div></div><div class="stage-nav">${labels.map((s,n)=>`<button class="${n===page?'active':''}" data-go="${current},${n}">${String(n+1).padStart(2,'0')} ${s}</button>`).join('')}</div>`+(reading?labels.map((s,n)=>`<section class="read-section"><p class="eyebrow">${String(n+1).padStart(2,'0')} / ${s}</p>${section(l,n)}</section>`).join(''):section(l,page));$('#progressLabel').textContent=`第 ${l.id} 课 · ${page+1} / ${stages.length} 页`;$('#progressBar').style.width=((page+1)/stages.length*100)+'%';$('#prev').disabled=false;$('#next').disabled=current===COURSE.length-1&&page===stages.length-1;store.set('agent-course-position',`${current},${page}`);if($('#gui-lab'))renderGuiLab();if($('#simple-hp')){simpleAgentHp=200;simpleAgentClicks=0;}if(l.beginner?.trace){window._sequenceSteps=window._sequenceSteps||{};window._sequenceSteps[l.id]=-1;}applyCourseFont();if(l.beginner&&!reading)layoutLesson01();window.scrollTo({top:0,behavior:'instant'});}
 function answerBox(text,label='展开参考答案') {
     return `<details class="answer-block"><summary>${label}</summary><pre class="output">${esc(text)}</pre></details>`;
@@ -109,7 +109,7 @@ document.addEventListener('click',e=>{const row=e.target.closest('[data-gui-row]
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-lesson],[data-prep],[data-go],[data-answer],[data-copy]');if(!b)return;if(b.dataset.prep)location.hash='prep='+b.dataset.prep;if(b.hasAttribute('data-lesson'))go(Number(b.dataset.lesson));if(b.dataset.go){const[i,p]=b.dataset.go.split(',').map(Number);go(i,p)}if(b.hasAttribute('data-answer')){const n=Number(b.dataset.answer),l=COURSE[current];document.querySelectorAll('[data-answer]').forEach(x=>x.classList.remove('correct','wrong'));b.classList.add(n===l.correct?'correct':'wrong');$('#quizFeedback').textContent=(n===l.correct?'回答正确。':'再想一想。')+l.explain}if(b.dataset.copy){try{await navigator.clipboard.writeText(COURSE[current].code);b.textContent='已复制'}catch{b.textContent='请选中代码复制'}}});
 document.addEventListener('change',e=>{if(e.target.dataset.task)store.set('task-'+e.target.dataset.task,e.target.checked?'1':'0')});document.addEventListener('input',e=>{if(e.target.dataset.work)store.set('work-'+e.target.dataset.work,e.target.value);if(e.target.id==='exitAnswer')store.set('exit-v3-'+COURSE[current].id,e.target.value)});
-$('#search').addEventListener('input',e=>nav(e.target.value));$('#prev').onclick=()=>{if(current<0)return;if(page>0)go(current,page-1);else if(current>0)go(current-1,stages.length-1);else location.hash='home'};$('#next').onclick=()=>{if(current<0)location.hash='prep=1';else if(page<stages.length-1)go(current,page+1);else if(current<COURSE.length-1)go(current+1)};$('#menuToggle').onclick=()=>document.body.classList.toggle('no-sidebar');$('#readMode').onclick=()=>{if(current<0)return;reading=!reading;render()};$('#full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})};$('#notesToggle').onclick=()=>{const l=COURSE[current];if(l?.beginner){$('#noteContent').innerHTML=beginnerNotes(l,page);$('#noteDialog').showModal();applyCourseFont();return;}$('#noteContent').innerHTML=l?`<p><b>共同交付：</b>${esc(l.layers.title)}</p><p>${esc(l.layers.contract)}</p>${l.layers.guide.map(v=>`<p>${esc(v)}</p>`).join('')}<p><b>课堂安排：</b>旧程序复现8分钟、迁移练习12分钟、新知识讲解15分钟、共同核心实现30分钟、互测15分钟、检测10分钟。先巡视尚未通过核心的学生；已通过者用自己的挑战工作区，不长期担任助教。</p><p><b>进阶门槛：</b>正常、边界、失败/状态保护三类证据通过，能解释类位置、参数、返回值与状态变化，并由同伴或教师核验。页面勾选是人工记录，不自动运行Java。</p><p><b>评价：</b>共同核心60分，验证与设计解释30分，挑战10分。使用提示不扣分，未做挑战不扣核心质量分。</p><p><b>文件选择：</b>Practice与Supported任选其一，分别运行CoreChecks或SupportedChecks，断言完全相同。ReferenceChecks只验教师Solution。Challenge先复验核心再进入深度TODO。</p>`:'<p>每课同一项目、共同核心、不同完成深度。可随时取用支架，不固定给学生贴水平标签。选择课次后查看专属巡视与深化问题。</p>';$('#noteDialog').showModal();applyCourseFont()};$('#closeNotes').onclick=()=>$('#noteDialog').close();$('#print').onclick=()=>{if(current<0)return;const old=reading;reading=true;render();window.print();reading=old;render()};document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||$('#noteDialog').open||document.querySelector('#lesson01-extra')?.open)return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();$('#next').click()}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();$('#prev').click()}if(e.key==='Home'){e.preventDefault();location.hash='home'}});window.addEventListener('hashchange',route);route();
+$('#search').addEventListener('input',e=>nav(e.target.value));$('#prev').onclick=()=>{if(current<0)return;if(page>0)go(current,page-1);else if(current>0)go(current-1,stages.length-1);else location.hash='home'};$('#next').onclick=()=>{if(current<0)location.hash='prep=1';else if(page<stages.length-1)go(current,page+1);else if(current<COURSE.length-1)go(current+1)};$('#menuToggle').onclick=()=>document.body.classList.toggle('no-sidebar');$('#readMode').onclick=()=>{if(current<0)return;reading=!reading;render()};$('#full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})};$('#notesToggle').onclick=()=>{const l=COURSE[current];if(l?.beginner){$('#noteContent').innerHTML=beginnerNotes(l,page);$('#noteDialog').showModal();applyCourseFont();return;}$('#noteContent').innerHTML=l?`<p><b>共同交付：</b>${esc(l.layers.title)}</p><p>${esc(l.layers.contract)}</p>${l.layers.guide.map(v=>`<p>${esc(v)}</p>`).join('')}<p><b>课堂安排：</b>旧程序复现8分钟、迁移练习12分钟、新知识讲解15分钟、共同核心实现30分钟、互测15分钟、检测10分钟。先巡视尚未通过核心的学生；已通过者用自己的挑战工作区，不长期担任助教。</p><p><b>进阶门槛：</b>正常、边界、失败/状态保护三类证据通过，能解释类位置、参数、返回值与状态变化，并由同伴或教师核验。页面勾选是人工记录，不自动运行Java。</p><p><b>评价：</b>共同核心60分，验证与设计解释30分，挑战10分。使用提示不扣分，未做挑战不扣核心质量分。</p><p><b>文件选择：</b>Practice与Supported任选其一，分别运行CoreChecks或SupportedChecks，断言完全相同。ReferenceChecks只验教师Solution。Challenge先复验核心再进入深度TODO。</p>`:'<p>每课同一项目、共同核心、不同完成深度。可随时取用支架，不固定给学生贴水平标签。选择课次后查看专属巡视与深化问题。</p>';$('#noteDialog').showModal();applyCourseFont()};$('#closeNotes').onclick=()=>$('#noteDialog').close();$('#print').onclick=()=>{if(current<0)return;const old=reading;reading=true;render();window.print();reading=old;render()};document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||$('#noteDialog').open||document.querySelector('#lesson01-extra')?.open||document.querySelector('#call-flow-dialog')?.open)return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();$('#next').click()}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();$('#prev').click()}if(e.key==='Home'){e.preventDefault();location.hash='home'}});window.addEventListener('hashchange',route);route();
 
 document.addEventListener('change',e=>{if(!e.target.matches('[data-source-select]'))return;const frame=e.target.closest('.code-frame');const l=COURSE[Number(frame.dataset.lessonSource)-1];frame.innerHTML=sourceInner(l,e.target.value,'完整文件，依其class边界阅读',Number(frame.dataset.stage));applyCourseFont();if(l.beginner)prepareLesson01Code(frame);});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy-file]');if(!b)return;const frame=b.closest('.code-frame'),l=COURSE[Number(frame.dataset.lessonSource)-1];try{const shown=frame.querySelector('[data-source-answer]')?.dataset.answerOpen==='true';await navigator.clipboard.writeText(shown?l.beginner.todoSolutions[b.dataset.copyFile].code:sourceFile(l,b.dataset.copyFile).code);b.textContent='已复制完整文件'}catch{b.textContent='请选中完整代码复制'}});
@@ -144,14 +144,78 @@ function gameLessonCard(l,p){
     const preview=p===5&&screenshot?`<details><summary>查看 Swing 游戏组件</summary><img style="max-width:100%;height:auto" src="${guiAsset(screenshot)}" alt="${esc(g.title)}的 Swing 组件"></details>`:'';
     return `<section class="focus game-lesson"><h3>${title} · ${esc(g.title)}</h3>${codeBlock}<p>${esc(g.check)}</p>${preview}<p><a download href="${fileHref(l.project.zip)}">下载本课含游戏框架的 Java 项目</a></p></section>`;
 }
+function callFlowButton(l){
+ return `<button type="button" class="call-flow-button" data-open-call-flow="${l.id}" aria-haspopup="dialog">函数调用逻辑</button>`;
+}
+
+function showCallFlow(l){
+ if(!l?.callFlow)return;
+ const dialog=document.createElement('dialog');
+ dialog.id='call-flow-dialog';
+ dialog.className='call-flow-dialog';
+ dialog.setAttribute('aria-labelledby','call-flow-title');
+ const methods=[];
+ function drawTree(nodes){
+  return `<ol class="call-flow-tree">${nodes.map(item=>{
+   const index=item.site?methods.push(item)-1:null;
+   const title=item.site
+    ?`<button type="button" data-flow-method="${index}" aria-pressed="false"><code>${esc(item.name)}</code><span>${esc(item.site.file)} · ${item.site.start} 行</span></button>`
+    :`<strong>${esc(item.name)}</strong>`;
+   return `<li>${item.edge?`<div class="call-flow-edge">${esc(item.edge)}</div>`:''}<div class="call-flow-node${item.mark?' is-highlighted':''}">${title}${item.mark?'<span class="call-flow-mark">本页高亮</span>':''}<p>${esc(item.description)}</p></div>${item.children.length?drawTree(item.children):''}</li>`;
+  }).join('')}</ol>`;
+ }
+ dialog.innerHTML=`<div class="call-flow-header"><div><h2 id="call-flow-title">函数调用逻辑</h2><p>第 ${String(l.id).padStart(2,'0')} 课 · ${esc(l.title)}</p></div>
+ <form method="dialog"><button type="submit" autofocus aria-label="关闭函数调用逻辑">关闭</button></form></div>
+ <div class="call-flow-body"><section class="call-flow-graph" aria-label="调用关系图"><p class="call-flow-guide">沿连线查看调用和分支。点带文件名的节点可查看本课参考版源码。</p>${drawTree(l.callFlow)}</section>
+ <section class="call-flow-source" aria-label="函数源码"></section></div>`;
+ const source=dialog.querySelector('.call-flow-source');
+ function showMethod(index, scrollToSource=false){
+  const item=methods[index];
+  if(!item)return;
+  const {file,start,end,marks}=item.site;
+  const lines=sourceFile(l,file).code.split('\n').slice(start-1,end);
+  dialog.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
+  dialog.querySelector(`[data-flow-method="${index}"]`)?.setAttribute('aria-pressed','true');
+  source.innerHTML=`<div class="call-flow-source-head"><h3>${esc(item.name)}</h3>
+   <a href="${esc(sourceHref(l,file))}" download="${esc(file)}">${esc(file)} · 下载完整文件</a> <button type="button" class="call-flow-back" data-flow-back>返回调用图</button></div>
+   <pre aria-label="${esc(file)} 第 ${start} 到 ${end} 行"><code>${lines.map((line,offset)=>{
+    const lineNo=start+offset;
+    return `<span class="call-flow-code-line${marks.includes(lineNo)?' is-highlighted':''}"><span aria-hidden="true">${lineNo}</span>${code(line)||' '}</span>`;
+   }).join('')}</code></pre>`;
+  source.scrollTop=0;
+  scaleCourseText(source,courseFontPercent());
+  if(scrollToSource&&matchMedia('(max-width:760px)').matches)source.scrollIntoView({block:'start'});
+ }
+ dialog.addEventListener('click',event=>{
+  const button=event.target.closest('[data-flow-method]');
+  if(button)showMethod(Number(button.dataset.flowMethod),true);
+  if(event.target.closest('[data-flow-back]')){
+   const active=dialog.querySelector('[data-flow-method][aria-pressed="true"]');
+   active?.scrollIntoView({block:'center'});
+   active?.focus({preventScroll:true});
+  }
+ });
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ document.body.append(dialog);
+ dialog.showModal();
+ scaleCourseText(dialog,courseFontPercent());
+ showMethod(methods.findIndex(item=>item.mark));
+}
+
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-open-call-flow]');
+ if(button)showCallFlow(COURSE[Number(button.dataset.openCallFlow)-1]);
+});
+
 function gamePageEvidence(l,p){
     const item=l.gamePages?.[p];
     if(!item)return '';
     const source=sourceHref(l,item.file);
     const image=guiAsset(item.image);
+    const flow=p===4&&l.callFlow?callFlowButton(l):'';
     const proof=`<details><summary>查看本页 Swing 截图</summary><figure class="gui-picture course-proof"><img src="${image}" alt="${esc(item.caption)}"><figcaption>${esc(item.caption)}</figcaption></figure></details>`;
     return `<section class="focus game-lesson page-evidence" data-game-page="${p+1}"><h3>本页操作与源码</h3><p>${esc(item.task)}</p>
-        <p><a data-game-source download="${esc(item.file)}" href="${esc(source)}">${esc(item.file)}</a> · 第 ${item.line} 行附近</p>${proof}</section>`;
+        <p><a data-game-source download="${esc(item.file)}" href="${esc(source)}">${esc(item.file)}</a> · 第 ${item.line} 行附近</p>${proof}${flow}</section>`;
 }
 function beginnerPage(l,p){if(l.id>=3&&p===14)return depthPracticePage(l);const b=l.beginner.pages[p];return `<p class="eyebrow">${l.id===1?'已完成预备1、2 / 只接入自己的Agent':'承接上一课 / 同一个Agent与窗口'} / 第${p+1}页 · ${b.minutes}分钟</p><h1>${esc(b.title)}</h1><div class="beginner-stage-body">`+gamePageEvidence(l,p)+b.html.replace(/\{\{source:([^|}]+)\|([^}]+)\}\}/g,(_,n,scope)=>sourceViewer(l,n,scope,p)).replace(/\{\{work:([^|}]+)\|([^}]+)\}\}/g,(_,key,ask)=>workBox(l,'simple01-'+key,ask)).replace(/\{\{image:([^}]+)\}\}/g,(_,n)=>`<figure class="gui-picture simple-agent-picture"><img class="gui-shot" src="${guiAsset(n)}" alt="第${l.id}课${esc(l.title)}实际Java窗口内容区"><figcaption>实际运行的Java Swing内容区；截图为实测时的操作状态，初始值以任务单为准。系统外框与字体可能不同。</figcaption></figure>`).replace(/\{\{exercise:(core|deep)\}\}/g,(_,kind)=>exerciseViewer(l,kind)).replace('{{download}}',beginnerDownload(l)).replace('{{console}}',`<pre class="output">${esc(l.beginner.consoleOutput)}</pre><p class="sub">a和受伤日志来自原Agent；本课不把调试输出误当成GUI反馈。</p>`).replace('{{gate}}',gatePanel(l)).replace('{{deep}}',beginnerDeep(l,p)).replace('{{quiz}}',advancedQuiz(l))+gameLessonCard(l,p)+'</div>';}
 var simpleAgentHp=200,simpleAgentClicks=0;
@@ -185,7 +249,10 @@ function prepareLesson01Code(frame){
 function showLesson01Code(frame,index){const groups=frame._codeGroups;if(!groups?.length)return;index=Math.max(0,Math.min(groups.length-1,index));frame.dataset.codePage=index;frame.querySelectorAll('.source-line').forEach(n=>n.hidden=true);groups[index].forEach(n=>n.hidden=false);const bar=frame.querySelector('.lesson01-code-nav');if(!bar)return;const g=groups[index];bar.querySelector('span').textContent=`${index+1}/${groups.length}屏 · 行${g[0].dataset.line}–${g[g.length-1].dataset.line}`;bar.querySelector('[data-code-prev]').disabled=index===0;bar.querySelector('[data-code-next]').disabled=index===groups.length-1;bar.querySelector('[data-code-focus]').disabled=!frame.querySelector('.changed-line');}
 function lesson01SplitBlocks(nodes){const out=[];for(const node of nodes){if(node.matches?.('.deep-section,.core-gate,.agent-simple-lab')){out.push(...lesson01SplitBlocks([...node.children]));continue;}const rowLimit=courseFontPercent()>=140?1:courseFontPercent()>100?2:(innerWidth<1200&&node.querySelectorAll('thead th').length>=4?1:4);if(node.matches?.('.simple-table')&&node.querySelectorAll('tbody>tr').length>rowLimit){const rows=[...node.querySelectorAll('tbody>tr')];for(let i=0;i<rows.length;i+=rowLimit){const part=node.cloneNode(true);part.querySelector('tbody').replaceChildren(...rows.slice(i,i+rowLimit).map(n=>n.cloneNode(true)));out.push(part);}continue;}out.push(node);}return out;}
 function buildLesson01Deck(host,nodes){
- host.innerHTML='<div class="lesson01-deck"><div class="lesson01-primary"></div><div class="lesson01-notes"></div></div><div class="lesson01-note-nav"><button data-note-prev>← 上一屏讲解</button><span></span><button data-note-next>下一屏讲解 →</button></div>';
+ const lesson=host.classList.contains('beginner-stage-body')&&page===4&&!reading?COURSE[current]:null;
+ const flow=lesson?.callFlow?callFlowButton(lesson):'';
+ const notesColumn=flow?`<div class="lesson01-call-column"><div class="lesson01-notes"></div><div class="lesson01-call-controls">${flow}</div></div>`:'<div class="lesson01-notes"></div>';
+ host.innerHTML=`<div class="lesson01-deck${flow?' has-call-flow':''}"><div class="lesson01-primary"></div>${notesColumn}</div><div class="lesson01-note-nav"><button data-note-prev>← 上一屏讲解</button><span></span><button data-note-next>下一屏讲解 →</button></div>`;
  const primary=host.querySelector('.lesson01-primary'),notes=host.querySelector('.lesson01-notes');let feature=nodes.find(n=>n.matches?.('.code-frame'))||nodes.find(n=>n.matches?.('figure'));
  // 也查找嵌套在 goal-split 内部的 figure（不移动，只用于判断布局）
  const hasNestedFigure=!feature&&nodes.some(n=>n.querySelector?.('figure'));
