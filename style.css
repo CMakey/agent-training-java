@@ -74,3 +74,5 @@
 .zoom-close{position:absolute;top:20px;right:30px;font-size:40px;color:white;cursor:pointer;background:none;border:none;line-height:1;z-index:10001}
 .zoom-close:hover{color:#ccc}
 @media print{.zoom-modal{display:none!important}}
+
+.page-evidence h3{margin-top:0}.page-evidence .course-proof{margin:8px 0}.course-proof img{display:block;width:100%;max-height:67vh;object-fit:contain}.depth-extension .page-evidence{margin-top:14px}

@@ -18,7 +18,10 @@ public class DemoTaskServer {
                 try { Thread.sleep(3800); } catch (InterruptedException ex) { Thread.currentThread().interrupt(); }
             }
             int status = query.contains("error") ? 503 : 200;
-            String body = query.contains("bad") ? "错误任务|不是数字" : "障碍训练|20";
+            // 教师用的可复现输入：空正文和带不同伤害的合法任务。
+            String body = query.contains("bad") ? "错误任务|不是数字"
+                    : query.contains("empty=1") ? ""
+                    : query.contains("variant=1") ? "平衡训练|35" : "障碍训练|20";
             byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
             exchange.sendResponseHeaders(status, bytes.length);
