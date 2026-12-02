@@ -149,57 +149,26 @@ function callFlowButton(l){
 }
 
 function showCallFlow(l){
- if(!l?.callFlow)return;
+ const flow=l?.callFlow;
+ if(!flow)return;
  const dialog=document.createElement('dialog');
  dialog.id='call-flow-dialog';
  dialog.className='call-flow-dialog';
  dialog.setAttribute('aria-labelledby','call-flow-title');
- const methods=[];
- function drawTree(nodes){
-  return `<ol class="call-flow-tree">${nodes.map(item=>{
-   const index=item.site?methods.push(item)-1:null;
-   const title=item.site
-    ?`<button type="button" data-flow-method="${index}" aria-pressed="false"><code>${esc(item.name)}</code><span>${esc(item.site.file)} · ${item.site.start} 行</span></button>`
-    :`<strong>${esc(item.name)}</strong>`;
-   return `<li>${item.edge?`<div class="call-flow-edge">${esc(item.edge)}</div>`:''}<div class="call-flow-node${item.mark?' is-highlighted':''}">${title}${item.mark?'<span class="call-flow-mark">本页高亮</span>':''}<p>${esc(item.description)}</p></div>${item.children.length?drawTree(item.children):''}</li>`;
-  }).join('')}</ol>`;
- }
- dialog.innerHTML=`<div class="call-flow-header"><div><h2 id="call-flow-title">函数调用逻辑</h2><p>第 ${String(l.id).padStart(2,'0')} 课 · ${esc(l.title)}</p></div>
- <form method="dialog"><button type="submit" autofocus aria-label="关闭函数调用逻辑">关闭</button></form></div>
- <div class="call-flow-body"><section class="call-flow-graph" aria-label="调用关系图"><p class="call-flow-guide">沿连线查看调用和分支。点带文件名的节点可查看本课参考版源码。</p>${drawTree(l.callFlow)}</section>
- <section class="call-flow-source" aria-label="函数源码"></section></div>`;
- const source=dialog.querySelector('.call-flow-source');
- function showMethod(index, scrollToSource=false){
-  const item=methods[index];
-  if(!item)return;
-  const {file,start,end,marks}=item.site;
-  const lines=sourceFile(l,file).code.split('\n').slice(start-1,end);
-  dialog.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
-  dialog.querySelector(`[data-flow-method="${index}"]`)?.setAttribute('aria-pressed','true');
-  source.innerHTML=`<div class="call-flow-source-head"><h3>${esc(item.name)}</h3>
-   <a href="${esc(sourceHref(l,file))}" download="${esc(file)}">${esc(file)} · 下载完整文件</a> <button type="button" class="call-flow-back" data-flow-back>返回调用图</button></div>
-   <pre aria-label="${esc(file)} 第 ${start} 到 ${end} 行"><code>${lines.map((line,offset)=>{
-    const lineNo=start+offset;
-    return `<span class="call-flow-code-line${marks.includes(lineNo)?' is-highlighted':''}"><span aria-hidden="true">${lineNo}</span>${code(line)||' '}</span>`;
-   }).join('')}</code></pre>`;
-  source.scrollTop=0;
-  scaleCourseText(source,courseFontPercent());
-  if(scrollToSource&&matchMedia('(max-width:760px)').matches)source.scrollIntoView({block:'start'});
- }
- dialog.addEventListener('click',event=>{
-  const button=event.target.closest('[data-flow-method]');
-  if(button)showMethod(Number(button.dataset.flowMethod),true);
-  if(event.target.closest('[data-flow-back]')){
-   const active=dialog.querySelector('[data-flow-method][aria-pressed="true"]');
-   active?.scrollIntoView({block:'center'});
-   active?.focus({preventScroll:true});
+ function renderStep(step){
+  if(typeof step==='string'){
+   return `<li class="call-flow-step"><code class="call-flow-box${step===flow.focus?' is-highlighted':''}">${esc(step)}</code></li>`;
   }
- });
+  return `<li class="call-flow-step"><ul class="call-flow-branches">${Object.entries(step).map(([condition,action])=>
+   `<li class="call-flow-box"><span>${esc(condition)}</span><code>${esc(action)}</code></li>`).join('')}</ul></li>`;
+ }
+ dialog.innerHTML=`<div class="call-flow-header"><h2 id="call-flow-title">第 ${String(l.id).padStart(2,'0')} 课 · 函数调用逻辑</h2>
+ <form method="dialog"><button type="submit" autofocus aria-label="关闭函数调用逻辑">关闭</button></form></div>
+ <ol class="call-flow-steps" aria-label="代码流程图">${flow.steps.map(renderStep).join('')}</ol>`;
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  document.body.append(dialog);
  dialog.showModal();
  scaleCourseText(dialog,courseFontPercent());
- showMethod(methods.findIndex(item=>item.mark));
 }
 
 document.addEventListener('click',event=>{

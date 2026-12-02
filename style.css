@@ -82,40 +82,18 @@
 .call-flow-button{font-weight:650;color:white;background:#155b65;border-color:#155b65}
 .call-flow-button:hover{background:#0d4952;color:white}
 .has-call-flow .page-evidence .call-flow-button{display:none}
-.call-flow-dialog{width:min(1120px,calc(100% - 32px));height:min(780px,calc(100% - 32px));max-width:none;max-height:none;padding:0;border:1px solid #c0d2da;border-radius:15px;background:#f4f7f8;color:#14283c;overflow:hidden}
-.call-flow-dialog::backdrop{background:#10283cbd}
-.call-flow-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
-.call-flow-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 22px;background:#fff;border-bottom:1px solid #dce4e9}
-.call-flow-header h2,.call-flow-header p{margin:0}
-.call-flow-header p{margin-top:4px;color:#52697a}
-.call-flow-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:0}
-.call-flow-graph,.call-flow-source{min-width:0;overflow:auto;overscroll-behavior:contain;padding:16px}
-.call-flow-source{background:#102235;color:#e6eef7}
-.call-flow-guide{margin:0 0 14px;color:#52697a;font-size:14px}
-.call-flow-tree{list-style:none;margin:0;padding:0}
-.call-flow-tree .call-flow-tree{margin:6px 0 0 8px;padding-left:15px;border-left:2px solid #87a9b2}
-.call-flow-tree li{position:relative;margin:8px 0}
-.call-flow-tree .call-flow-tree>li::before{content:"";position:absolute;left:-16px;top:15px;width:14px;border-top:2px solid #87a9b2}
-.call-flow-tree .call-flow-tree>li:last-child{margin-bottom:0}
-.call-flow-edge{font-size:12px;color:#335c66;font-weight:650;margin:0 0 4px}
-.call-flow-node{background:white;border:1px solid #d0dce2;border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
-.call-flow-node.is-highlighted{background:#fff7e1;border-color:#c88c29;border-left-width:4px}
-.call-flow-node p{margin:4px 0 0;color:#395568;font-size:14px}
-.call-flow-node button{border:0;background:none;color:#164d66;padding:2px 4px;border-radius:4px;text-align:left}
-.call-flow-node button[aria-pressed="true"]{background:#dceff0;box-shadow:0 0 0 1px #5b919a}
-.call-flow-node button>span{display:inline-block;margin-left:7px;font-size:12px;color:#456276}
-.call-flow-mark{display:inline-block;background:#f6d78e;color:#4e3207;border-radius:4px;margin-left:8px;padding:2px 5px;font-size:12px;font-weight:650}
-.call-flow-source-head{margin-bottom:12px}
-.call-flow-source-head h3{margin:0 0 6px;overflow-wrap:anywhere}
-.call-flow-source-head a{color:#b7efe6}.call-flow-back{display:none}
-.call-flow-source pre{background:#162a40;border:1px solid #35516a;border-radius:8px;padding:8px 0;margin:0;overflow:auto;font-size:13px;line-height:1.55}
-.call-flow-code-line{display:block;min-width:max-content;padding-right:10px}
-.call-flow-code-line>span:first-child{display:inline-block;min-width:44px;padding-right:10px;text-align:right;color:#b2c6d9}
-.call-flow-code-line.is-highlighted{background:#52401d;color:#fff3cd}
-@media(max-width:760px){
- .call-flow-body{display:block;overflow:auto}
- .call-flow-back{display:inline-block;margin-left:8px;padding:4px 7px}
- .call-flow-graph,.call-flow-source{overflow:visible}
- .call-flow-tree .call-flow-tree{margin-left:3px;padding-left:9px}
- .call-flow-tree .call-flow-tree>li::before{left:-10px;width:8px}
-}
+.call-flow-dialog{width:min(740px,calc(100% - 26px));max-height:calc(100% - 26px);max-width:none;padding:0;border:1px solid #c0d2da;border-radius:14px;background:#f4f7f8;color:#14283c;overflow:auto}
+.call-flow-dialog::backdrop{background:#10283cb6}
+.call-flow-header{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:#fff;border-bottom:1px solid #dce4e9}
+.call-flow-header h2{margin:0;font-size:19px}
+.call-flow-header button{white-space:nowrap}
+.call-flow-steps,.call-flow-branches{list-style:none;margin:0 auto;padding:0}
+.call-flow-steps{width:min(100%,640px);padding:18px 20px 22px}
+.call-flow-step{text-align:center}
+.call-flow-step:not(:last-child)::after{content:"↓";display:block;color:#42717b;font-weight:bold;line-height:1.45}
+.call-flow-box{display:inline-block;max-width:100%;padding:7px 12px;background:#fff;border:1px solid #c8d9de;border-radius:7px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.call-flow-box.is-highlighted{border-color:#c18927;background:#fff3d4;color:#4b320a;font-weight:bold}
+.call-flow-branches{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.call-flow-branches .call-flow-box{flex:1 1 160px}
+.call-flow-branches span{display:block;margin-bottom:2px;font-size:12px;font-weight:bold;color:#3a6370}
+@media(max-width:480px){.call-flow-steps{padding-inline:12px}.call-flow-header{padding-inline:12px}}
