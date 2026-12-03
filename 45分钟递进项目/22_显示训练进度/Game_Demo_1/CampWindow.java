@@ -88,8 +88,7 @@ public class CampWindow {
         previewArea = textTab(tabs, "文件与API预览");
         reportArea = new JTextArea(); // 后续课程再接到窗口
         game = new GameView(true);
-        tabs.addTab("游戏界面", game);
-        window.add(tabs, BorderLayout.CENTER);
+        window.add(game.withCourseTabs(tabs, () -> agents), BorderLayout.CENTER);
         messageLabel = new JLabel("准备就绪");
         window.add(messageLabel, BorderLayout.SOUTH);
         game.followStatus(messageLabel);

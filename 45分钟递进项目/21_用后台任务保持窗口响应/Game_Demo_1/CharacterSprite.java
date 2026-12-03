@@ -5,11 +5,31 @@ import java.awt.Graphics;
 
 // 只负责地图坐标与显示；姓名和血量继续由课程里的 Agent 保存。
 final class CharacterSprite {
-    private static final Color OUTLINE = new Color(0x202536);
-    private static final Color VISOR = new Color(0xd9e4f0);
-    private static final Color INACTIVE = new Color(0x8890a6);
+    private static final int PIXEL = 2;
+    private static final Color OUTLINE = new Color(0x191a30);
+    private static final Color SHADOW = new Color(0x303246);
+    private static final Color VISOR = new Color(0xffebc7);
+    private static final Color INACTIVE = new Color(0x818598);
+    private static final String[] SPRITE = {
+        "......OOOO......",
+        "....OOHHHHOO....",
+        "...OHHHAAAAAO...",
+        "..OHHAAAAAADDO..",
+        "..OHAAAVVVVADO..",
+        "..OHAVVOVOVADO..",
+        "..OHAVVVVVVADO..",
+        "...ODAAAAADDO...",
+        "....ODDDDODO....",
+        "...OOHHAAHOOO...",
+        "..OAOHAAAHOADO..",
+        "..OOOAAHAAOOOO..",
+        "....ODAAADDO....",
+        "....ODDOODDO....",
+        "...OOOO..OOOO...",
+        "................"
+    };
 
-    private final Color armor;
+    private Color armor;
     private int x;
     private int y;
 
@@ -34,18 +54,35 @@ final class CharacterSprite {
         return Math.abs(x - other.x) + Math.abs(y - other.y) == 1;
     }
 
+    void setArmor(Color armor) {
+        this.armor = armor;
+    }
+
     void draw(Graphics g, boolean active) {
-        int left = x * DungeonMap.TILE + 7;
-        int top = y * DungeonMap.TILE + 6;
-        g.setColor(OUTLINE);
-        g.fillRect(left + 4, top, 16, 13);
-        g.fillRect(left + 1, top + 12, 22, 11);
-        g.fillRect(left + 4, top + 22, 6, 4);
-        g.fillRect(left + 14, top + 22, 6, 4);
-        g.setColor(active ? armor : INACTIVE);
-        g.fillRect(left + 6, top + 2, 12, 8);
-        g.fillRect(left + 3, top + 14, 18, 7);
-        g.setColor(VISOR);
-        g.fillRect(left + 7, top + 6, 10, 2);
+        int left = x * DungeonMap.TILE + 3;
+        int top = y * DungeonMap.TILE + 3;
+        Color base = active ? armor : INACTIVE;
+        Color highlight = base.brighter();
+        Color shade = base.darker();
+        g.setColor(SHADOW);
+        g.fillRect(left + 5, top + 28, 22, 4);
+        for (int row = 0; row < SPRITE.length; row++) {
+            for (int col = 0; col < SPRITE[row].length(); col++) {
+                char pixel = SPRITE[row].charAt(col);
+                if (pixel == '.') continue;
+                g.setColor(pixelColor(pixel, base, highlight, shade));
+                g.fillRect(left + col * PIXEL, top + row * PIXEL, PIXEL, PIXEL);
+            }
+        }
+    }
+
+    private Color pixelColor(char pixel, Color base, Color highlight, Color shade) {
+        switch (pixel) {
+            case 'A': return base;
+            case 'H': return highlight;
+            case 'D': return shade;
+            case 'V': return VISOR;
+            default: return OUTLINE;
+        }
     }
 }

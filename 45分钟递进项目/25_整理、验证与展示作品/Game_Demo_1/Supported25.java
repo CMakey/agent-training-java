@@ -92,8 +92,7 @@ public class Supported25 {
         previewArea = textTab(tabs, "文件与API预览");
         reportArea = textTab(tabs, "训练报告");
         game = new GameView(true);
-        tabs.addTab("游戏界面", game);
-        window.add(tabs, BorderLayout.CENTER);
+        window.add(game.withCourseTabs(tabs, () -> agents), BorderLayout.CENTER);
         messageLabel = new JLabel("准备就绪");
         window.add(messageLabel, BorderLayout.SOUTH);
         game.followStatus(messageLabel);

@@ -2,6 +2,7 @@ package Game_Demo_1;
 
 import java.awt.*;
 import java.awt.event.KeyEvent;
+import java.util.function.Supplier;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -9,8 +10,13 @@ import javax.swing.event.DocumentListener;
 /** 教师提供的界面。档案、文件、任务和训练仍由本课窗口管理。 */
 final class GameView extends JPanel {
     private final JLabel agentInfo = new JLabel();
+    private final JLabel playerInfo = new JLabel();
     private final JLabel hint = new JLabel();
+    private final JLabel dialogue = new JLabel();
     private final JPanel info = new JPanel(new GridLayout(0, 1));
+    private final JLabel allRecords = new JLabel();
+    private JScrollPane allRecordsPane;
+    private Supplier<? extends Iterable<Agent>> records;
     private final JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
     private final DungeonMap map = new DungeonMap();
     private final CharacterSprite player = new CharacterSprite(2, 4, new Color(0x60d6d1));
@@ -20,6 +26,7 @@ final class GameView extends JPanel {
     private JLabel archive;
     private Agent agent;
     private JButton trainingAction;
+    private final PlayerModel playerModel = new PlayerModel();
 
     GameView(boolean mapVisible) {
         super(new BorderLayout(8, 8));
@@ -27,9 +34,21 @@ final class GameView extends JPanel {
         setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
         setFocusable(mapVisible);
         info.add(agentInfo);
+        if (mapVisible) info.add(playerInfo);
         info.add(hint);
+        if (mapVisible) info.add(dialogue);
         add(info, BorderLayout.NORTH);
-        add(actions, BorderLayout.SOUTH);
+        JPanel footer = new JPanel(new BorderLayout(0, 4));
+        footer.add(actions, BorderLayout.NORTH);
+        add(footer, BorderLayout.SOUTH);
+        if (mapVisible) {
+            allRecords.setVerticalAlignment(SwingConstants.TOP);
+            allRecordsPane = new JScrollPane(allRecords);
+            allRecordsPane.setBorder(BorderFactory.createTitledBorder("全部人物档案"));
+            allRecordsPane.setPreferredSize(new Dimension(0, 80));
+            allRecordsPane.setVisible(false);
+            footer.add(allRecordsPane, BorderLayout.SOUTH);
+        }
         add(new JPanel() {
             @Override public Dimension getPreferredSize() {
                 return mapVisible ? map.size() : new Dimension(160, 140);
@@ -37,23 +56,15 @@ final class GameView extends JPanel {
 
             @Override protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                Graphics2D copy = (Graphics2D) g.create();
                 if (mapVisible) {
-                    Dimension size = map.size();
-                    double scale = Math.min(1, Math.min(
-                            (double) getWidth() / size.width, (double) getHeight() / size.height));
-                    copy.translate((getWidth() - size.width * scale) / 2,
-                            (getHeight() - size.height * scale) / 2);
-                    copy.scale(scale, scale);
-                    map.draw(copy);
-                    player.draw(copy, true);
-                    if (agent != null) target.draw(copy, agent.getHp() > 0);
+                    DungeonViewport.draw(g, getWidth(), getHeight(), map, player, target, agent);
                 } else if (agent != null) {
+                    Graphics2D copy = (Graphics2D) g.create();
                     copy.translate(getWidth() / 2 - DungeonMap.TILE, 12);
                     copy.scale(2, 2);
                     portrait.draw(copy, agent.getHp() > 0);
+                    copy.dispose();
                 }
-                copy.dispose();
             }
         }, BorderLayout.CENTER);
         if (mapVisible) {
@@ -62,15 +73,63 @@ final class GameView extends JPanel {
             key(KeyEvent.VK_LEFT, false, () -> movePlayer(-1, 0));
             key(KeyEvent.VK_RIGHT, false, () -> movePlayer(1, 0));
             key(KeyEvent.VK_SPACE, true, this::train);
+            key(KeyEvent.VK_E, true, () -> dialogue.setText(map.npcDialogue(player)));
+            dialogue.setText(map.npcPrompt(player));
             JButton focus = new JButton("控制地图");
             focus.addActionListener(e -> requestFocusInWindow());
             actions.add(focus);
+            JButton showAll = new JButton("显示全部");
+            showAll.addActionListener(e -> {
+                if (records == null) return;
+                allRecordsPane.setVisible(true);
+                refreshRoster();
+                revalidate();
+            });
+            actions.add(showAll);
         }
         showAgent(null);
     }
 
+    JComponent withCourseTabs(JTabbedPane tabs, Supplier<? extends Iterable<Agent>> records) {
+        this.records = records;
+        SwingUtilities.invokeLater(this::enlargeMapWindow);
+        if (tabs.getTabCount() == 0) return this;
+        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, tabs, this);
+        tabs.setMinimumSize(new Dimension(0, 70));
+        setMinimumSize(new Dimension(0, 180));
+        split.setResizeWeight(0.20);
+        SwingUtilities.invokeLater(() -> split.setDividerLocation(0.20));
+        return split;
+    }
+
+    private void enlargeMapWindow() {
+        Window window = SwingUtilities.getWindowAncestor(this);
+        if (window == null || !window.isShowing()) return;
+        Rectangle bounds = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        int width = Math.min(bounds.width, Math.max(window.getWidth(), 1100));
+        int height = Math.min(bounds.height, Math.max(window.getHeight(), 900));
+        if (window.getWidth() != width || window.getHeight() != height) {
+            window.setSize(width, height);
+            window.setLocationRelativeTo(null);
+        }
+    }
+
+    private void refreshRoster() {
+        if (records != null && allRecordsPane != null && allRecordsPane.isVisible()) {
+            allRecords.setText(PlayerModel.rosterText(records.get()));
+        }
+    }
+
+    private void refreshPlayerModel() {
+        player.setArmor(playerModel.armor());
+        playerInfo.setText(playerModel.caption());
+        refreshRoster();
+    }
+
     void showAgent(Agent current) {
         agent = current;
+        playerModel.showAgent(current);
+        refreshPlayerModel();
         agentInfo.setText(current == null ? "人物模型：未选中档案"
                 : current.getName() + " · 当前 HP " + current.getHp());
         updateHint();
@@ -158,8 +217,9 @@ final class GameView extends JPanel {
     private void movePlayer(int dx, int dy) {
         int x = player.x() + dx;
         int y = player.y() + dy;
-        if (map.canEnter(x, y) && (agent == null || !target.isAt(x, y))) {
+        if (map.canMoveTo(x, y) && (agent == null || !target.isAt(x, y))) {
             player.moveTo(x, y);
+            dialogue.setText(map.npcPrompt(player));
             updateHint();
             repaint();
         }
